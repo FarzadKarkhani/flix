@@ -26,6 +26,7 @@ void setup() {
 	setLED(true);
 	setupMotors();
 	setupWiFi();
+	setupWebRC();
 	setupIMU();
 	setupRange();
 	setupRC();
@@ -38,6 +39,7 @@ void loop() {
 	step();
 	readRange();
 	readRC();
+	loopWebRC();
 	estimate();
 	control();
 	sendMotors();

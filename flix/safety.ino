@@ -4,24 +4,34 @@
 // Fail-safe functions
 
 extern float controlTime;
-extern float mavlinkTime;
+extern float mavlinkTime, webrcTime;
 extern float controlRoll, controlPitch, controlThrottle, controlYaw;
+extern float voltage, voltageLow;
 
 float rcLossTimeout = 1;
 float descendTime = 10;
 float disarmTilt = radians(120);
 float linkLossTimeout = 3; // connection loss timeout in automatic flight, s
+float lowBatteryTime = 3; // time the voltage should stay low to trigger landing, s
+bool batteryLow = false; // low battery landing is in progress
 
 void failsafe() {
 	rcLossFailsafe();
 	linkLossFailsafe();
 	autoFailsafe();
+	lowBatteryFailsafe(); // after autoFailsafe, so moving the sticks doesn't interrupt the landing
 	tiltFailsafe();
+}
+
+// Automatic flight in ALT mode (takeoff or holding the commanded altitude), not landing
+bool automaticFlight() {
+	return armed && mode == ALT && altitudeCommand >= altitudeGround;
 }
 
 // RC loss failsafe
 void rcLossFailsafe() {
 	if (!armed) return;
+	if (automaticFlight()) return; // the pilot doesn't control the drone, connection loss is handled by linkLossFailsafe
 	if (t - controlTime > rcLossTimeout) {
 		if (mode == ALT && valid(altitude)) {
 			autoLand();
@@ -39,17 +49,54 @@ void autoLand() {
 	if (!(altitudeCommand < altitudeGround)) land(); // start automatic landing if not landing yet
 }
 
-// Land if the connection to the ground station is lost during automatic flight (e.g. controlled by a script)
+// Land if the connection to the ground station (MAVLink or web remote) is lost during automatic flight
 void linkLossFailsafe() {
-	if (!armed || mode != ALT) return;
-	if (!(altitudeCommand >= altitudeGround)) return; // not in automatic flight or already landing
-	if (t - mavlinkTime > linkLossTimeout) {
+	if (!automaticFlight()) return;
+	float linkTime = mavlinkTime;
+	if (valid(webrcTime) && !(webrcTime <= linkTime)) linkTime = webrcTime; // the latest of the two
+	if (t - linkTime > linkLossTimeout) { // false if there was never a connection
 		print("Connection lost\n");
 		autoLand();
 	}
 }
 
-// Smooth descend on RC lost
+// Refuse arming and land when the battery is low (PWR_VOLT_LOW); inactive if the voltage is not measured
+void lowBatteryFailsafe() {
+	static bool wasArmed = false;
+	static float lowSince = NAN;
+	bool low = voltage > 0 && voltage <= voltageLow;
+
+	if (armed && !wasArmed && low) {
+		armed = false;
+		print("Battery low (%.2f V), arming refused\n", voltage);
+	}
+	wasArmed = armed;
+
+	if (!armed) {
+		batteryLow = false;
+		lowSince = NAN;
+		return;
+	}
+
+	if (!low) {
+		lowSince = NAN; // ignore short voltage sags
+	} else if (isnan(lowSince)) {
+		lowSince = t;
+	} else if (!batteryLow && t - lowSince > lowBatteryTime) {
+		batteryLow = true;
+		print("Battery low (%.2f V), landing\n", voltage);
+	}
+
+	if (!batteryLow) return;
+	if (mode == ALT && valid(altitude)) {
+		// land using altitude hold, the pilot can still steer; the throttle stick can't cancel the landing
+		if (!(altitudeCommand < altitudeGround)) land();
+	} else if (mode != AUTO || !(t - controlTime > rcLossTimeout)) {
+		descend(); // unless RC loss failsafe is already descending
+	}
+}
+
+// Smooth descend on RC loss or low battery
 void descend() {
 	mode = AUTO;
 	attitudeTarget = Quaternion();

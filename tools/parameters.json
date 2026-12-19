@@ -213,11 +213,13 @@
 
 		{ "name": "PWR_VOLT_PIN", "type": "Float", "group": "Power", "shortDesc": "Voltage ADC input pin (-1 for disabled)", "min": -1, "increment": 1, "decimalPlaces": 0 },
 		{ "name": "PWR_VOLT_SCALE", "type": "Float", "group": "Power", "shortDesc": "Voltage divider scale factor" },
+		{ "name": "PWR_VOLT_LOW", "type": "Float", "group": "Power", "units": "V", "shortDesc": "Low voltage threshold: arming is refused and the drone lands below it", "min": 0 },
 		{ "name": "PWR_VOLT_LPF_A", "type": "Float", "group": "Power", "shortDesc": "Low-pass filter alpha for battery voltage" },
 
 		{ "name": "SF_RC_LOSS_TIME", "type": "Float", "group": "Safety", "units": "s", "shortDesc": "RC signal loss timeout in seconds", "min": 0, "decimalPlaces": 1 },
 		{ "name": "SF_DESCEND_TIME", "type": "Float", "group": "Safety", "units": "s", "shortDesc": "Automatic descent timeout in seconds", "min": 0, "decimalPlaces": 1 },
 		{ "name": "SF_DISARM_TILT", "type": "Float", "group": "Safety", "units": "radians", "shortDesc": "Tilt angle above which auto-disarm triggers" },
-		{ "name": "SF_LINK_TIME", "type": "Float", "group": "Safety", "units": "s", "shortDesc": "Ground station connection loss timeout in automatic flight (lands after it)", "min": 0, "decimalPlaces": 1 }
+		{ "name": "SF_LINK_TIME", "type": "Float", "group": "Safety", "units": "s", "shortDesc": "Ground station connection loss timeout in automatic flight (lands after it)", "min": 0, "decimalPlaces": 1 },
+		{ "name": "SF_LOW_BAT_TIME", "type": "Float", "group": "Safety", "units": "s", "shortDesc": "Time the voltage should stay below PWR_VOLT_LOW to start landing", "min": 0, "decimalPlaces": 1 }
 	]
 }

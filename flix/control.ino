@@ -44,6 +44,7 @@ int flightModes[] = {STAB, STAB, STAB}; // map for rc mode switch
 extern const int MOT_RL, MOT_RR, MOT_FR, MOT_FL;
 extern float controlRoll, controlPitch, controlThrottle, controlYaw, controlMode;
 extern float rangeMax;
+extern float voltage, voltageLow;
 
 void control() {
 	interpretControls();
@@ -202,6 +203,10 @@ bool takeoff(float alt) {
 	}
 	if (!armed && altitude >= altitudeGround) {
 		print("Takeoff denied: disarmed in the air\n");
+		return false;
+	}
+	if (!armed && voltage > 0 && voltage <= voltageLow) {
+		print("Takeoff denied: battery low (%.2f V)\n", voltage);
 		return false;
 	}
 	alt = constrain(alt, altitudeGround * 2, rangeMax - 0.1f);

@@ -12,8 +12,8 @@ extern int rcRxPin, voltagePin;
 extern int rangeModel, rangeSdaPin, rangeSclPin, rangeBudget;
 extern float rangeMax, rangeOffset;
 extern int wifiMode, wifiLongRange, wifiBroadcast, udpLocalPort, udpRemotePort, espnowChannel;
-extern float rcLossTimeout, descendTime, disarmTilt, linkLossTimeout;
-extern float voltageScale;
+extern float rcLossTimeout, descendTime, disarmTilt, linkLossTimeout, lowBatteryTime;
+extern float voltageScale, voltageLow;
 extern LowPassFilter<float> voltageFilter;
 
 #include "config.h"
@@ -157,12 +157,14 @@ Parameter parameters[] = {
 	// power
 	{"PWR_VOLT_PIN", &voltagePin, setupPower},
 	{"PWR_VOLT_SCALE", &voltageScale},
+	{"PWR_VOLT_LOW", &voltageLow},
 	{"PWR_VOLT_LPF_A", &voltageFilter.alpha},
 	// safety
 	{"SF_RC_LOSS_TIME", &rcLossTimeout},
 	{"SF_DESCEND_TIME", &descendTime},
 	{"SF_DISARM_TILT", &disarmTilt},
 	{"SF_LINK_TIME", &linkLossTimeout},
+	{"SF_LOW_BAT_TIME", &lowBatteryTime},
 };
 
 void setupParameters() {

@@ -27,6 +27,7 @@ int imuSdaPin = 0, imuSclPin = 0;
 int rangeModel = 1, rangeSdaPin = 0, rangeSclPin = 0, rangeBudget = 33000;
 float rangeMax = 1.2, rangeOffset = 0;
 float range = NAN, rangeTime = NAN;
+float webrcTime = NAN;
 extern float altitude, verticalSpeed;
 
 // declarations
@@ -77,6 +78,8 @@ void failsafe();
 void rcLossFailsafe();
 void descend();
 void autoLand();
+void lowBatteryFailsafe();
+bool automaticFlight();
 void autoFailsafe();
 void tiltFailsafe();
 int parametersCount();
@@ -94,5 +97,6 @@ void printIMUCalibration() { print("cal: N/A\n"); };
 void printIMUInfo() {};
 void printRangeInfo() { print("range: %g m\naltitude: %g m\nvertical speed: %g m/s\n", range, altitude, verticalSpeed); };
 void printWiFiInfo() {};
+void webrcPrint(const char*) {};
 void configWiFi(bool, const char*, const char*) { print("Skip WiFi config\n"); };
 void setWiFiMode(const String& mode) { print("Skip WiFi mode set\n"); };
