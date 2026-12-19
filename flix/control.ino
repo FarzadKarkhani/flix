@@ -37,6 +37,7 @@ float verticalSpeedMax = 0.5; // m/s
 float altitudeGround = 0.05; // below this altitude the drone is considered on the ground, m
 float takeoffAltitude = 0.5; // default takeoff altitude, m
 float landSpeed = 0.2; // automatic landing speed, m/s
+float takeoffTimeout = 3; // disarm if the drone stays on the ground this long while climbing is demanded, s
 Vector maxRate(radians(360), radians(360), radians(360));
 float tiltMax = radians(30);
 int flightModes[] = {STAB, STAB, STAB}; // map for rc mode switch
@@ -92,8 +93,12 @@ void controlAltitude() {
 	static float thrustBase = NAN; // hover thrust guess at the moment of engaging
 	static float engageTime = NAN;
 	static float lastAltitude = NAN; // last valid altitude
+	static float airborneTime = 0; // time spent clearly in the air since engaging, s
+	static float stuckSince = NAN; // climb is demanded, but the drone stays on the ground
 
 	if (mode != ALT || !armed) {
+		airborneTime = 0;
+		stuckSince = NAN;
 		altitudeTarget = NAN;
 		verticalSpeedTarget = NAN;
 		hoverEstimate = NAN;
@@ -140,10 +145,14 @@ void controlAltitude() {
 	// Stay on the ground until the pilot raises the throttle stick or takeoff is commanded
 	bool onGround = altitude < altitudeGround;
 	bool down = automatic ? altitudeCommand < altitudeGround : stick <= 0;
+	if (altitude > altitudeGround * 3) airborneTime += dt;
 	if (onGround && down && (invalid(altitudeTarget) || altitudeTarget < altitudeGround)) {
-		if (valid(hoverEstimate) && t - engageTime > 5) {
-			hoverThrust = constrain(hoverEstimate, 0.1f, 0.9f); // remember the learned hover thrust for the next takeoff
+		if (valid(hoverEstimate) && airborneTime > 3) {
+			// remember the learned hover thrust for the next takeoff, only if the drone really flew
+			hoverThrust = constrain(hoverEstimate, 0.1f, 0.9f);
 		}
+		airborneTime = 0;
+		stuckSince = NAN;
 		altitudeTarget = NAN; // landed
 		verticalSpeedTarget = NAN;
 		hoverEstimate = NAN;
@@ -174,6 +183,20 @@ void controlAltitude() {
 	}
 	altitudeTarget += climbRate * dt;
 	altitudeTarget = constrain(altitudeTarget, 0, rangeMax - 0.1f);
+
+	// Takeoff failure: climb demanded, but the drone doesn't leave the ground (weak battery, wrong propellers);
+	// don't keep the motors at full power on the ground
+	if (onGround && altitudeTarget > altitudeGround * 2) {
+		if (invalid(stuckSince)) stuckSince = t;
+		if (t - stuckSince > takeoffTimeout) {
+			print("Takeoff failed: the drone doesn't lift off, check the battery and the propellers\n");
+			altitudeCommand = NAN;
+			armed = false;
+			return;
+		}
+	} else {
+		stuckSince = NAN;
+	}
 
 	verticalSpeedTarget = altitudePID.update(altitudeTarget - altitude) + climbRate;
 	verticalSpeedTarget = constrain(verticalSpeedTarget, -verticalSpeedMax, verticalSpeedMax);

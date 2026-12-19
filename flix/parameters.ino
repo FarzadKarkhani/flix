@@ -70,6 +70,7 @@ Parameter parameters[] = {
 	{"CTL_ALT_GROUND", &altitudeGround},
 	{"CTL_ALT_TKOFF", &takeoffAltitude},
 	{"CTL_LAND_VZ", &landSpeed},
+	{"CTL_TKOFF_TIME", &takeoffTimeout},
 	// imu
 	{"IMU_MODEL", &imuModel},
 	{"IMU_BUS", &imuBus},

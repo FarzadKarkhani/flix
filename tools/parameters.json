@@ -43,6 +43,7 @@
 		{ "name": "CTL_ALT_GROUND", "type": "Float", "group": "Control", "units": "m", "shortDesc": "Altitude below which the drone is considered landed in ALT mode", "min": 0 },
 		{ "name": "CTL_ALT_TKOFF", "type": "Float", "group": "Control", "units": "m", "shortDesc": "Default altitude for automatic takeoff", "min": 0 },
 		{ "name": "CTL_LAND_VZ", "type": "Float", "group": "Control", "units": "m/s", "shortDesc": "Descent speed for automatic landing", "min": 0 },
+		{ "name": "CTL_TKOFF_TIME", "type": "Float", "group": "Control", "units": "s", "shortDesc": "Disarm in ALT mode if the drone doesn't lift off within this time while climbing", "min": 0, "decimalPlaces": 1 },
 
 		{
 			"name": "IMU_MODEL",
