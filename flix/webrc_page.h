@@ -265,9 +265,13 @@ const motEls = MPOS.map(([x, y], i) => {
 	$('mot').appendChild(g); return g;
 });
 
+// Yaw dead zone: the thumb that moves the throttle up and down also drifts sideways,
+// and any yaw offset keeps the drone turning
+const YAW_DEAD = 0.2;
+const dead = (v, d) => Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d);
 function values() {
 	const k = sens / 100;
-	return {th: (st.y1 + 1) / 2, y: curve(st.x1), r: curve(st.x2) * k, p: curve(st.y2) * k};
+	return {th: (st.y1 + 1) / 2, y: curve(dead(st.x1, YAW_DEAD)), r: curve(st.x2) * k, p: curve(st.y2) * k};
 }
 
 // Control link: one request in flight, ~20 Hz. If the page stops sending, the drone lands itself.
